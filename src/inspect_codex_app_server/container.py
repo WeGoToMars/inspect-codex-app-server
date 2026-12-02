@@ -32,8 +32,8 @@ DEFAULT_CONFIG_TOML = (
 )
 IN_CONTAINER_BIN = "/usr/local/bin/codex"
 IN_CONTAINER_CODE_MODE_HOST = "/usr/local/bin/codex-code-mode-host"
-PINNED_CODEX_VERSION = "0.172.0"
-PINNED_CODEX_SOURCE_COMMIT = "3d86e43b075adeba2193ec5c22ac92f55afd82e6"
+PINNED_CODEX_VERSION = "0.173.0"
+PINNED_CODEX_SOURCE_COMMIT = "fcff6f6317b59220fa4a928b10c8f75cc706960d"
 REQUIRED_CLI_VERSION = f"codex-cli {PINNED_CODEX_VERSION}"
 # Timeouts for background npm installation and executable version probes.
 CODEX_INSTALL_TIMEOUT_SEC = 300.0
