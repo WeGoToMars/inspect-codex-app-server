@@ -4,7 +4,7 @@ import asyncio
 from typing import Any, AsyncIterator
 
 from inspect_ai.util import ExecRemoteProcess
-from inspect_ai.util._sandbox.exec_remote import ExecCompleted, _KillResult
+from inspect_ai.util._sandbox.exec_remote import ExecCompleted, _OutputResult
 
 
 async def kill_process(process: ExecRemoteProcess) -> None:
@@ -13,15 +13,17 @@ async def kill_process(process: ExecRemoteProcess) -> None:
         if not getattr(process, "_killed", False):
             await process.kill()
         return
-    if process._pid is None or process._completed:
+    if process._stop is not None:
+        await process._stop.wait()
+        return
+    if process._pid is None or process._completed or process._killed:
         return
     result = await process._rpc(
         "exec_remote_kill",
         {"pid": process._pid, "ack_seq": process._last_seq},
-        _KillResult,
+        _OutputResult,
     )
-    process._last_seq = result.seq
-    process._enqueue_output(result.stdout, result.stderr)
+    process._merge_output(result.chunks)
     process._killed = True
 
 
@@ -41,7 +43,7 @@ async def process_events(
                 if process._completed or process._killed:
                     return
                 result = await process._poll()
-                process._enqueue_output(result.stdout, result.stderr)
+                process._merge_output(result.chunks)
                 if result.state == "completed":
                     if result.exit_code is None:
                         raise RuntimeError("Server returned completed state without exit_code")

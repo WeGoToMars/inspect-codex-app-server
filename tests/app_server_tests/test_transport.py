@@ -69,7 +69,7 @@ async def test_stdio_transport_frames_partial_chunks_and_roundtrips(tmp_path):
 async def test_failed_kill_rpc_retains_process_until_acknowledgement(monkeypatch):
     """Inspect's public kill suppresses the sandbox failure; our owner cannot."""
     from inspect_ai.util import ExecRemoteProcess, ExecRemoteStreamingOptions
-    from inspect_ai.util._sandbox.exec_remote import _KillResult
+    from inspect_ai.util._sandbox.exec_remote import _OutputChunk, _OutputResult
 
     proc = ExecRemoteProcess(LocalSandbox(), ["codex"], ExecRemoteStreamingOptions(), 5)
     proc._pid = 123
@@ -89,7 +89,7 @@ async def test_failed_kill_rpc_retains_process_until_acknowledgement(monkeypatch
 
     async def acknowledged(method, params, result_type):
         requests.append((method, params))
-        return _KillResult(seq=4, stdout="tail\n", stderr="")
+        return _OutputResult(chunks=[_OutputChunk(seq=4, stdout="tail\n", stderr="")])
 
     monkeypatch.setattr(proc, "_rpc", acknowledged)
     await transport.stop()

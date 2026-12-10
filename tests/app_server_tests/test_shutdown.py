@@ -25,9 +25,9 @@ from inspect_ai.solver import solver
 from inspect_ai.tool import tool
 from inspect_ai.util import ExecRemoteProcess, ExecRemoteStreamingOptions
 from inspect_ai.util._sandbox.exec_remote import (
-    _KillResult,
+    _OutputChunk,
+    _OutputResult,
     _PollResult,
-    _WriteStdinResult,
 )
 
 from inspect_codex_app_server.client import CodexClient, ExecRemoteJsonRpcTransport
@@ -79,14 +79,14 @@ async def test_inspect_poll_stdin_and_acknowledged_kill_keep_all_output(monkeypa
             assert len(calls) == 1, "Acknowledged kill must drain without another poll"
             poll_entered.set()
             await poll_release.wait()
-            return _PollResult(state="running", seq=1, stdout=poll_output, stderr="")
+            return _PollResult(state="running", chunks=[_OutputChunk(seq=1, stdout=poll_output, stderr="")])
         if method == "exec_remote_write_stdin":
             assert params == {"pid": 7, "data": "request\n", "ack_seq": 1}
-            return _WriteStdinResult(seq=2, stdout='{"stdin":"STDIN_SENTINEL"}\n', stderr="")
+            return _OutputResult(chunks=[_OutputChunk(seq=2, stdout='{"stdin":"STDIN_SENTINEL"}\n', stderr="")])
         assert method == "exec_remote_kill"
         assert params == {"pid": 7, "ack_seq": 2}
         kill_entered.set()
-        return _KillResult(seq=3, stdout='{"kill":"KILL_TAIL_SENTINEL"}', stderr="")
+        return _OutputResult(chunks=[_OutputChunk(seq=3, stdout='{"kill":"KILL_TAIL_SENTINEL"}', stderr="")])
 
     monkeypatch.setattr(process, "_rpc", rpc)
 

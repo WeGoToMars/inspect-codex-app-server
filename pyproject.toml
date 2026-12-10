@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["inspect-ai==0.3.295", "aiohttp>=3.9", "anyio>=4", "pydantic>=2", "shortuuid>=1", "typing-extensions>=4.12"]
+dependencies = ["inspect-ai==0.3.296", "aiohttp>=3.9", "anyio>=4", "pydantic>=2", "shortuuid>=1", "typing-extensions>=4.12"]
 
 [project.entry-points.inspect_ai]
 inspect_codex_app_server = "inspect_codex_app_server"
