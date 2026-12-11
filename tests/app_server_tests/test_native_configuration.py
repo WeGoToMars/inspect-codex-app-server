@@ -80,7 +80,7 @@ async def test_native_session_offers_installed_skills_and_web_search(evaluation_
 
     async with responses_peer(respond) as base_url:
         home = evaluation_workspace / "native-home"
-        skill = Skill(name="unit-convert", description="SKILL_SENTINEL converts units.", instructions="Convert.")
+        skill = Skill(name="unit-convert", description="Converts units.", instructions="Convert.")
         (home / "skills" / skill.name).mkdir(parents=True)
         (home / "skills" / skill.name / "SKILL.md").write_text(skill.skill_md())
         (home / "config.toml").write_text(
@@ -107,7 +107,9 @@ async def test_native_session_offers_installed_skills_and_web_search(evaluation_
             await client.close(timeout=20)
 
     body, = bodies
-    assert "SKILL_SENTINEL" in json.dumps(body), "The installed skill reaches the model"
+    # Codex 0.176+ omits skill descriptions from the model-facing catalog by
+    # default; the catalog still lists each installed skill by name and path.
+    assert "unit-convert" in json.dumps(body), "The installed skill reaches the model"
     assert any(t.get("type") == "web_search" for t in body["tools"]) == offered
 
 
