@@ -29,15 +29,18 @@ ADAPTER_OVERRIDES = [
 
 
 @pytest.mark.native
-@pytest.mark.parametrize("extra, warned", [([], False), (["-c", "unknown_top_level_key=1"], True)])
-async def test_native_config_warnings(evaluation_workspace, native_binary, extra, warned):
+@pytest.mark.parametrize("unknown_top_level, warned", [(False, False), (True, True)])
+async def test_native_config_warnings(evaluation_workspace, native_binary, unknown_top_level, warned):
     home = evaluation_workspace / "native-home"
     home.mkdir()
-    (home / "config.toml").write_text(DEFAULT_CONFIG_TOML)
+    # Codex 0.178+ rejects unknown -c overrides at startup; unrecognized
+    # settings in config.toml still produce the configWarning we fail fast on.
+    unknown = "unknown_top_level_key = 1\n" if unknown_top_level else ""
+    (home / "config.toml").write_text(unknown + DEFAULT_CONFIG_TOML)
     # Text outside the BMP has no TOML escape, so it must reach the files literally.
     role = CodexSubagent(name="reviewer", description="Reviews changes 🔎.", prompt="Be strict 🚀.")
     (home / "reviewer.toml").write_text(role_config(role))
-    command = [native_binary, *ADAPTER_OVERRIDES, *role_overrides(role, str(home / "reviewer.toml")), *extra,
+    command = [native_binary, *ADAPTER_OVERRIDES, *role_overrides(role, str(home / "reviewer.toml")),
                "app-server", "--stdio"]
     native = ExecRemoteJsonRpcTransport(LocalSandbox(), command, cwd=str(home), environment={"CODEX_HOME": str(home)})
     client = CodexClient(transport_factory=lambda: native)
