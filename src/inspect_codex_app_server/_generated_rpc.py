@@ -1,4 +1,4 @@
-# Generated from codex-cli 0.178.0; schema SHA-256: aa8d60754a6dd407d6c318e4c28174a8a871b9bb9d2828b313442169ec8c0af7
+# Generated from codex-cli 0.179.0; schema SHA-256: 043f4c1b4c57f1e01130be80804eec2fe972ec5759209260729840e27017b1fa
 # Generator: datamodel-code-generator 0.86.0
 # Regenerate with scripts/generate_protocol.py; do not edit.
 from __future__ import annotations
